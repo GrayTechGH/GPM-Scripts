@@ -231,16 +231,18 @@ program: 'f.o' in field('series')
 **Regex membership in a list-valued field**
 
 ```python
-program: 'science' inlist $#genre
+program: 'science' inlist field('#genre')
 ```
 
 **Exact match with anchors**
 
 ```python
-program: '^science$' inlist $#genre
+program: '^science$' inlist field('#genre')
 ```
 
 **Regex membership in authors string**
+
+`$authors` is valid shorthand for `field('authors')`. Prefer `field('authors')` in new or revised templates (§4).
 
 ```python
 program: 'asimov' inlist $authors

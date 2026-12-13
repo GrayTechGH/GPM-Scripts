@@ -46,6 +46,7 @@ A concise, non-redundant rule set for writing clear, efficient, and correct Cali
 - Place **top-cache variables** at the top of the program, immediately after helper function declarations.
 - Use **inline-assigned variables** only when the value is confined to one control structure (condition + body) and nowhere else.
 - Prefer short mnemonic names for short-lived locals; semantic names for cross-structure/top-cached variables.
+- For formatted field values, prefer `field()` over the `$` shorthand in new or revised templates.
 
 ## 5) Branching & Comparison Discipline
 
@@ -103,7 +104,7 @@ program:
     lowercase(spaced)
   fed;
 
-  normalize_text($title) & '|' & normalize_text($series)
+  normalize_text(field('title')) & '|' & normalize_text(field('series'))
 ```
 
 - **Declaration order:** Place all helper functions **before** any top-cache variables. Within helpers, ensure any callee is declared earlier than its caller. Consolidate or refactor if mutual dependencies arise.

@@ -235,11 +235,5 @@ Apply these checks to GPM source. When reviewing Markdown, isolate each GPM bloc
 - **2025-09-21** — Added checklist for valid functions; grouped lint guardrails.
 - **2025-09-21** — Clarified order: helpers before top-cache vars; updated §3, §4.
 - **2026-04-17** — Corrected typos in examples and transcription errors.
-- **2026-12-13** — Revised the rules for Calibre 9.20.
-  - Added `with … htiw` to control structures and clarified how book context affects caching.
-  - Clarified when to inline single-use expressions and when to use top-cache or long-RHS variables. Consolidated the guidance in §3 to preserve short-circuit evaluation and avoid unnecessary work.
-  - Corrected how `separator` splits loop input and how `return` behaves inside and outside helpers.
-  - Clarified `def … fed` syntax, logical line counts and source occurrences. Added the two-occurrence exception for parameterized variants and a worked example.
-  - Corrected formatting examples, applied semicolon rules to each expression list and updated the checklist to preserve first-match branch order.
-  - Replaced platform-specific instructions with guidance for all agents. Gave the supplied references priority over model memory and distinguished static review from Calibre execution tests.
-  - Replaced regex-only lint checks with guidance for recognizing strings, comments, helpers and built-in calls. Added checks for aliases and argument counts against the local function reference.
+- **2026-12-13** — Clarified caching and helper rules for Calibre 9.20.
+- **2026-12-13** — Updated agent instructions and lint checks.

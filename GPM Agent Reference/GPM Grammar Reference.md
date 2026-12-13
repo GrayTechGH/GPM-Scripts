@@ -1,22 +1,22 @@
 # General Program Mode (GPM) — Grammar Reference
 
-A compact, **source-of-truth** quick reference for Calibre’s template language in **General Program Mode** (GPM). You write a GPM template as a single program starting with `program:`.
+Verified against [Calibre 9.20.0 — General Program Mode](https://manual.calibre-ebook.com/template_lang.html#general-program-mode) on 2026-12-13.
 
----
+## Program structure
 
-## Invocation
+A GPM template starts with `program:` followed by an `expression_list`. Use `;` between
+expressions in a list. Each `top_expression` has a value. The list yields the last
+value evaluated. At the top level, this is the template result unless `return` exits early.
 
-```
-program: <expression_list>
-```
+## Formal grammar
 
-> The value of the **template** is the value of the last evaluated top-level expression (or what you `return`).
+Brackets mark optional parts, `[ … ]*` means zero or more repetitions, and `|` separates alternatives.
 
----
+**Editorial corrections to the manual.** The `expression` rule includes `with_expr`,
+which the manual defines separately, and restores the missing `|` after `return_stmt`
+so a parenthesized expression list stands on its own.
 
-## Grammar (verbatim)
-
-```
+```text
 program         ::= 'program:' expression_list
 expression_list ::= top_expression [ ';' top_expression ]*
 top_expression  ::= or_expression
@@ -34,7 +34,7 @@ times_div_expr  ::= unary_op_expr [ times_div_op unary_op_expr ]*
 times_div_op    ::= '*' | '/'
 unary_op_expr   ::= [ add_sub_op unary_op_expr ]* | expression
 expression      ::= identifier | constant | function | assignment | field_reference |
-                    if_expr | for_expr | break_expr | continue_expr | return_stmt |
+                    if_expr | for_expr | with_expr | break_expr | continue_expr | return_stmt |
                     '(' expression_list ')' | function_def
 field_reference ::= '$' [ '$' ] [ '#' ] identifier
 identifier      ::= id_start [ id_rest ]*
@@ -55,6 +55,7 @@ for_list        ::= 'for' identifier 'in' list_expr
 for_range       ::= 'for' identifier 'in' range_expr ':' expression_list 'rof'
 range_expr      ::= 'range' '(' [ start_expr ',' ] stop_expr
                     [ ',' step_expr [ ',' limit_expr ] ] ')'
+with_expr       ::= 'with' top_expression ':' expression_list 'htiw'
 list_expr       ::= top_expression
 break_expr      ::= 'break'
 continue_expr   ::= 'continue'
@@ -66,130 +67,95 @@ step_expr       ::= top_expression
 limit_expr      ::= top_expression
 ```
 
----
+## Values and identifiers
 
-## Values, truthiness & types
+- Quote strings with single or double quotes. Numbers and their string forms are interchangeable. The operator determines how to interpret them.
+- In a condition, only the empty string `''` is false. Every non-empty value, including `'0'`, is true.
+- Identifiers begin with a letter or underscore. Later characters may also be digits.
+- Use spaces and line breaks between tokens as needed. A comment occupies a line beginning with `#`, optionally preceded by spaces or tabs.
 
-- Every **top_expression** has a value. The value of an **expression_list** is the value of its **last** top_expression.
-- **Truthiness**: non-empty string/number ⇒ *True* (`'1'` when an operator needs a boolean); empty string `''` ⇒ *False*.
-- Strings and numbers are interchangeable where sensible (e.g., `10` and `'10'`).
-- Lines beginning with `#` (optionally preceded by spaces/tabs) are **comments**.
+## Operator precedence
 
----
+Use parentheses to override this order (highest first). Binary operators of equal precedence evaluate left to right unless indicated.
 
-## Operator precedence (highest → lowest)
+1. Calls, constants, parenthesized lists, statement expressions, assignments and field references
+2. Unary `+` and `-` (right to left)
+3. Multiplication `*` and division `/`
+4. Addition `+` and subtraction `-`
+5. Comparisons (non-associative, so `a < b < c` is a syntax error)
+6. String concatenation `&`
+7. Logical NOT `!` (true for a false operand)
+8. Logical AND `&&` (both true, short-circuits on a false left operand)
+9. Inclusive OR `||` (either or both true, short-circuits on a true left operand)
 
-1. Function calls, constants, parenthesized expressions, statement expressions, assignments, field references
-2. Unary plus `+` / minus `-` (right-to-left). If a calculation ends with a `.0` fractional part, it’s converted to an integer (e.g., `3.0` → `3`).
-3. Multiply `*`, divide `/` (left-to-right)
-4. Add `+`, subtract `-` (left-to-right)
-5. Comparisons (return `'1'` or `''`; **not associative**, so `a < b < c` is a **syntax error**)
-6. String concatenation `&` (left-to-right)
-7. Logical NOT `!`
-8. Logical AND `&&` (left-to-right, **short-circuits**)
-9. Logical OR  `||` (left-to-right, **short-circuits**, inclusive)
-
----
-
-## Field references
-
-- Field references are purely lexical: the identifier after `$`, `$$`, or `$#` must be a **literal identifier** written directly in the program.
-- Variables cannot supply the identifier for a field reference. For example, if `c = 'genre'`, then `$#c` is not interpreted as “the field named by the value of `c`”. It is interpreted literally as the field named `#c`. To reference a field whose name is stored in a variable, use `field(c)` or `raw_field(c)`.
-
-- `$name`  ⇒ `field('name')`
-- `$$name` ⇒ `raw_field('name')`
-- Custom columns: `$#genre` ⇒ `field('#genre')`; `$$#my_int` ⇒ `raw_field('#my_int')`
-
----
-
-## Control flow: `if`
-
-```
-if <condition> then
-    <expression_list>
-elif <condition> then
-    <expression_list>
-else
-    <expression_list>
-fi
-```
-
-- `condition` is **one** top_expression (no semicolons). The branches are semicolon-separated expression lists.
-- `if` is an **expression**: it yields the last value computed in the executed branch (or `''` if no branch ran).
-
-**Equivalents**
-
-```
-program: if field('series') then 'foo' else 'bar' fi
-program: if field('series') then a='foo' else a='bar' fi; a
-program: a = if field('series') then 'foo' else 'bar' fi; a
-```
-
----
-
-## Loops: `for`
-
-### Over lists or fields
-
-```
-for i in <list_expr> [ separator <separator_expr> ] :
-    <expression_list>
-rof
-```
-
-- If `<list_expr>` evaluates to a **lookup name** (e.g., `tags`, `#genre`) the field is fetched and its configured separator is used.
-- Otherwise it’s treated as a literal list (default separator `,` unless you provide `separator ...`).
-
-### Over ranges
-
-```
-for i in range([start,] stop[, step[, limit]]):
-    <expression_list>
-rof
-```
-
-- `separator` **not allowed** with `range()`.
-- Use `break` / `continue` inside loop bodies.
-
----
-
-## Assignments & `return`
-
-- Assignment: `name = <top_expression>` (its value is the assigned value).
-- `return <expr>`: inside a function returns to caller; at top-level sets the template’s final value and exits immediately.
-
----
-
-## Functions in GPM
-
-- Call syntax: `fn(arg1, arg2, ...)` (arguments are **expression_lists**).
-- **Unlike** Single Function Mode, in GPM you **must** provide the first `value` parameter yourself when a function expects it.
-- Nested calls are allowed anywhere expressions are allowed.
-
-### Local function definitions
-
-```
-def fname(p1[, p2[=default], ...]):
-    <expression_list>
-fed
-```
-
-- Arguments are **positional**. Defaults allowed (e.g., `a = 25`). Too many actual arguments is an error.
-- Functions must be **defined before use**. You can use `return` inside them.
-
----
+Arithmetic returns an integer for a whole-number result. Comparisons and logical operators
+return `'1'` for true and `''` for false.
 
 ## Relational operators
 
-**String comparisons** (case-insensitive lexical): `==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `inlist`, `inlist_field`
+| Operators | Comparison |
+| --- | --- |
+| `==`, `!=`, `<`, `<=`, `>`, `>=` | Case-insensitive lexical order, even for digits. |
+| `==#`, `!=#`, `<#`, `<=#`, `>#`, `>=#` | Both operands must be numeric. The exceptions `''` and `'None'` count as zero. |
+| `in` | Search the right-hand string for a match. |
+| `inlist` | Match any item in the comma-separated string on the right. |
+| `inlist_field` | The right operand gives a field lookup name. Match any item using the field’s own separator. |
 
-- `in` / `inlist` / `inlist_field`: the **left** operand is a **regular expression** tested against the right-hand value(s).
-- `inlist`: right side is a comma-separated **string** list.
-- `inlist_field`: right side evaluates to a **field name** and uses that field’s separator (**faster** than `inlist`).
+For all three `in` operators the left operand is a case-insensitive regular expression.
+Use `^` and `$` to match the entire value or item. For list-valued fields, `inlist_field`
+avoids converting the field to a string and splitting it again.
 
-**Numeric comparisons**: `==#`, `!=#`, `<#`, `<=#`, `>#`, `>=#`
+## Field references
 
-- Empty string and the literal string `'None'` both evaluate to **0** for numeric comparisons.
+| Value | Standard field | Custom field |
+| --- | --- | --- |
+| Formatted | `$name` ≡ `field('name')` | `$#genre` ≡ `field('#genre')` |
+| Raw | `$$name` ≡ `raw_field('name')` | `$$#my_int` ≡ `raw_field('#my_int')` |
 
-All comparisons return `'1'` if true, else `''`.
+The lookup name is literal. `$#c` always reads `#c`. If variable `c` holds the full
+lookup name (including `#` for a custom field), use `field(c)` or `raw_field(c)`.
 
+## Control flow
+
+### Conditions — `if … fi`
+
+Each condition is a single `top_expression` with no separating `;`. Each branch is an `expression_list`.
+Test `if` and any `elif` conditions in order. Run only the first matching branch,
+falling back to the optional `else`. The result is the branch’s last value, or `''`
+if no branch runs. You can nest an `if`, assign its result or pass it to a function.
+The words `if`, `then`, `elif`, `else` and `fi` are reserved.
+
+### Iteration — `for … rof`
+
+- **Field.** If the source evaluates to a valid lookup name, fetch that field and use its configured separator.
+- **List.** Otherwise split the source string on commas or on the value of the optional `separator` expression.
+- **Range.** `range([start,] stop[, step[, limit]])` generates numbers. The limit caps the list length. A range forbids `separator`.
+
+Assign each item to the loop variable and evaluate the body. `continue` skips to the
+next item and `break` exits the loop. The loop yields the last body expression’s value.
+
+### Book context — `with … htiw`
+
+Evaluate the header expression to obtain an integer Calibre book ID. Make that book
+current for the body, then restore the previous book. The result is the body’s last
+value, or `''` if the body was never evaluated.
+
+## Assignment and return
+
+- `name = top_expression` stores and yields the right-hand value.
+- `return top_expression` immediately returns that value to the caller of a local function. At the top level it ends the template with that value.
+
+## Functions
+
+Calls can nest. Each argument is an `expression_list` that supplies its last value.
+Supply the first `value` argument explicitly whenever the function expects it.
+The published `function` rule shows at least one argument, but some built-ins
+also allow an empty argument list, as in the manual’s `selected_books()` call.
+
+Define local functions with `def … fed` before calling them. Bind arguments to parameters
+by position from left to right. An omitted argument uses its parameter’s default
+(`a = 25`, for example) or `''` if none is declared. Extra arguments are an error.
+The function yields its body’s last value unless it exits earlier with `return`.
+
+See the [built-in function reference](gpm_function_reference_calibre_9_20.md) for signatures
+and the [sample compendium](GPM%20Reference%20Samples.md) for complete templates.

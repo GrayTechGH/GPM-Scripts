@@ -65,7 +65,7 @@ program:
 ```python
 program:
   if field('series') then
-    if check_yes_no(field('#mybool'), '', '', '1') then
+    if check_yes_no('#mybool', '', '', '1') then
       'yes'
     else
       'no'
@@ -88,12 +88,18 @@ program: if field('series') then 'foo' else 'bar' fi
 
 ```python
 program:
-  if field('series') then a = 'foo' else a = 'bar' fi; a
+  if field('series') then
+    a = 'foo'
+  else
+    a = 'bar'
+  fi;
+  a
 ```
 
 ```python
 program:
-  a = if field('series') then 'foo' else 'bar' fi; a
+  a = if field('series') then 'foo' else 'bar' fi;
+  a
 ```
 
 ---
@@ -107,7 +113,11 @@ program:
 
 ```python
 program:
-  if field('series') then field('series') else field('title') fi
+  if series = field('series') then
+    series
+  else
+    field('title')
+  fi
 ```
 
 ---
@@ -116,19 +126,16 @@ program:
 
 ### genre-normalize-after-dot (slug: genre-normalize-after-dot)
 
-Extract the substring after the first dot in each `#genre` entry, de-duplicate, sort, and return as a comma-separated list.
+Remove the first level of each dotted genre. Keep later levels and leave undotted genres intact. Discard empty results, remove duplicates case-insensitively and sort in ascending order.
 
 **Inputs:** list-valued custom column `#genre` (items like `foo.bar`)\
 **Output:** comma-separated string of unique normalized genres
 
 ```python
 program:
-  tags = '';
-  for i in $#genre:
-    j = re(i, '^.*?\.(.*)$', '\1');
-    tags = add(tags, j)
-  rof;
-  merge(sort(unique(tags), 'asc'), ', ', '1')
+  suffix_pattern = '^(?:[^.]*\.)?(.*)$';
+  genres = list_re(raw_list('#genre', ','), ',', suffix_pattern, '\1');
+  list_sort(list_remove_duplicates(genres, ','), 0, ',')
 ```
 
 ---
@@ -177,37 +184,31 @@ program:
 ### detect-author-surname-in-publisher (slug: detect-author-surname-in-publisher)
 
 **Inputs:** `authors`, `author_sort`, `publisher`\
-**Output:** `'1'` if the best-guess surname of the first listed author appears in `publisher` as a full word; otherwise empty
+**Output:** `'1'` if the best-guess surname of the first listed author appears in `publisher` as a full word, otherwise `''`
 
 ```python
 program:
-first_author = re(field('authors'), '^(.*?)\s*(?:&|$).*', '\1');
+  first_sort = list_item(field('author_sort'), 0, '&');
+  surname = if ',' in first_sort then
+    list_item(first_sort, 0, ',')
+  else
+    re(list_item(field('authors'), 0, '&'), '^.*\s+', '')
+  fi;
 
-# usually Last, First
-sort_first_author = re(field('author_sort'), '^(.*?)\s*(?:&|$).*', '\1');
-
-# surname candidates
-sort_surname   = re(sort_first_author, '^\s*([^,]+).*', '\1');
-author_surname = re(first_author, '^.*\s+(\S+)\s*$', '\1');
-
-lname = if ',' in sort_first_author then sort_surname
-        elif strlen(author_surname) ># 0 then author_surname
-        else first_author fi;
-
-# pattern with safe boundaries and escaped metachars
-pat   = strcat('(?i)(?<!\\w)', re(lname, '([.^$*+?()\[\]{}|\\])', '\\\\$1'), '(?!\\w)');
-
-# normalize NBSP to space and test
-strlen(lname) ># 0 && pat in re(field('publisher'), '\u00A0', ' ')
+  if surname then
+    # Escape regex metacharacters before adding the word boundaries.
+    escaped = re(surname, '([.^$*+?()\[\]{}|\\])', '\\\1');
+    pattern = '(?<!\w)' & escaped & '(?!\w)';
+    pattern in re(field('publisher'), '\u00A0', ' ')
+  fi
 ```
 
 **Notes**
 
-- Picks a surname by preferring the `author_sort` left side (before the comma), then falling back to the last token of `authors`.
-- Escapes all regex metacharacters in the candidate surname before searching.
-- Uses `(?<!\\w)` / `(?!\\w)` instead of `\\b` to avoid edge cases with non-ASCII or underscores.
-- Normalizes non-breaking spaces in `publisher` to ordinary spaces before testing.
-- Returns `'1'` or empty; adapt to your workflow (e.g., wrap in `if ... then 'self' fi`).
+- Prefer the text before the comma in the first `author_sort` entry. Otherwise use the last word of the first displayed author name.
+- The replacement `\\\1` prefixes each captured metacharacter with a literal backslash.
+- `(?<!\w)` and `(?!\w)` prevent matches next to letters, digits or underscores. The `in` operator matches case-insensitively.
+- Normalize non-breaking spaces in `publisher` before matching.
 
 ---
 
@@ -297,23 +298,21 @@ program: if 11 ># 2 then 'yes' else 'no' fi
 
 ```python
 program:
-  def move_article(s):
-    # If s starts with The/An/A + space, move that article to the end as ", Article"
-    return re(s, '^(?i)(the|an|a)\s+(.*)$', '\2, \1')
+  def path_component(value):
+    unsafe = '[\\/:*?"<>|\x00-\x1f]|[. ]+$';
+    shifted = re(value, '^(the|an|a)\s+(.+)$', '\2, \1');
+    re(shifted, unsafe, '_')
   fed;
 
-  ser = field('series');
-  tit = raw_field('title');
-
-  ser2 = move_article(ser);
-  tit2 = move_article(tit);
-
-  if ser then ser2 & '/' & tit2 else tit2 fi
+  if series = field('series') then
+    path_component(series) & '/'
+  fi & path_component(raw_field('title'))
 ```
 
 **Notes**
 
-- Case-insensitive and requires a **space** after the article, so `A.I.` won’t be misread as the article `A`.
+- `re()` matches articles case-insensitively. The required whitespace after the article keeps `A.I.` intact.
 - Uses `raw_field('title')` to avoid any automatic title formatting.
-- Calibre’s save-to-disk will sanitize illegal filesystem characters separately; this template focuses only on article movement.
+- Both fields use the same two steps, so the helper meets the parameterized variant rule in §9. It moves the article and replaces unsafe characters with `_` before the template joins the path components.
+- The template replaces embedded path separators, common reserved characters, control characters and trailing spaces or periods. Only the explicit `/` creates a folder boundary.
 

@@ -6,7 +6,7 @@ Agents working here should treat the documents in [`GPM Agent Reference`](./GPM%
 
 ## Primary Source Documents
 
-Use these files in this order:
+Use these files in the following order. If they disagree, follow the document that governs the question. The supplied GPM references take precedence over model memory and conventions from other languages.
 
 1. [`GPM Agent Reference/GPM Grammar Reference.md`](./GPM%20Agent%20Reference/GPM%20Grammar%20Reference.md)
    Source of truth for GPM syntax, operator precedence, field references, control flow, function definitions, comparisons, truthiness, and return behavior.
@@ -17,8 +17,12 @@ Use these files in this order:
 3. [`GPM Agent Reference/GPM Reference Samples.md`](./GPM%20Agent%20Reference/GPM%20Reference%20Samples.md)
    Canonical examples for patterns, idioms, naming, and expected presentation of sample solutions.
 
-4. [`GPM Agent Reference/gpm_function_reference_calibre_8_12.md`](./GPM%20Agent%20Reference/gpm_function_reference_calibre_8_12.md)
-   Allow-list and signature reference for built-in functions. Do not invent function names or signatures.
+4. [`GPM Agent Reference/gpm_function_reference_calibre_9_20.md`](./GPM%20Agent%20Reference/gpm_function_reference_calibre_9_20.md)
+   Authoritative allow-list for built-in functions, aliases, signatures and argument counts. Do not invent function names or signatures.
+
+Use the local function reference for all GPM authoring, review, linting and validation. It takes precedence over the online manual and installed calibre versions until explicitly updated. Preserve intentional local corrections. A new function, alias or calling convention enters the allow-list only when adopted in the local reference.
+
+For routine GPM requests, use the supplied documents without browsing. Consult external sources only when the user requests research, verification of a discrepancy or a proposed reference update. Follow §13 of the rulebook when a reference is missing or inconclusive.
 
 ## What This Repo Expects From Agents
 
@@ -32,7 +36,7 @@ Use these files in this order:
 ## Authoring Rules
 
 - In multi-line GPM programs, use one statement per line.
-- In multi-line GPM programs, end every top-expression with `;` except the last one.
+- Use `;` between consecutive expressions in each expression list. Omit it after the last expression of each list.
 - Put comments on their own lines only. Do not place trailing `#` comments after code.
 - Prefer `&` for string concatenation unless a dynamic multi-argument join genuinely calls for `strcat()`.
 - Use numeric comparison operators such as `>#` and `==#` when intent is numeric.
@@ -49,6 +53,8 @@ When asked to create, revise, or review GPM:
 2. Check style, caching, helper extraction, comments, and formatting against the rulebook.
 3. Reuse or adapt patterns from the sample compendium when a similar example exists.
 4. Confirm every built-in function against the function reference before using it.
+
+For routine requests, static review against the supplied GPM references is sufficient. Test in Calibre when it is available and doing so would help verify the result. Report only tests you actually ran.
 
 ## Review Checklist
 

@@ -29,7 +29,7 @@ The following files are derived from the Calibre documentation and should be tre
 
 - `GPM Agent Reference/GPM Grammar Reference.md`
   Derived from: <https://manual.calibre-ebook.com/template_lang.html#general-program-mode>
-- `GPM Agent Reference/gpm_function_reference_calibre_8_12.md`
+- `GPM Agent Reference/gpm_function_reference_calibre_9_20.md`
   Derived from: <https://manual.calibre-ebook.com/generated/en/template_ref.html>
 
 These derived reference documents are not covered by the 0BSD terms above.
@@ -50,6 +50,6 @@ Unless a file says otherwise:
 
 - `Custom Scripts/` follows the 0BSD terms above.
 - `GPM Agent Reference/GPM Grammar Reference.md` follows GPL v3.
-- `GPM Agent Reference/gpm_function_reference_calibre_8_12.md` follows GPL v3.
+- `GPM Agent Reference/gpm_function_reference_calibre_9_20.md` follows GPL v3.
 - `GPM Agent Reference/GPM Reference Samples.md` should be treated as GPL v3 because it combines GPL-derived and original examples in one file.
 - Other repository content is not granted the 0BSD license unless explicitly stated.

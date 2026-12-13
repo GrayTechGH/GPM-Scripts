@@ -1,0 +1,103 @@
+{
+  "if-basic": [
+    [{"series":"Dune"}, "yes", "yes-no"],
+    [{"series":""}, "no", "no-yes"],
+    [{"series":"0"}, "yes", "yes-no"]
+  ],
+  "if-nested-mybool": [
+    [{"series":"Dune","#mybool":true}, "yes"],
+    [{"series":"Dune","#mybool":false}, "no"],
+    [{"series":"Dune","#mybool":null}, "no"],
+    [{"series":"","#mybool":true}, "no series"]
+  ],
+  "if-equivalents": [
+    [{"series":"Dune"}, "foo", "foo", "foo"],
+    [{"series":""}, "bar", "bar", "bar"]
+  ],
+  "series-or-title": [
+    [{"series":"Dune","title":"Book"}, "Dune"],
+    [{"series":"","title":"Book"}, "Book"],
+    [{"series":"0","title":"Book"}, "0"]
+  ],
+  "genre-normalize-after-dot": [
+    [{"#genre":[]}, ""],
+    [{"#genre":["foo.bar"]}, "bar"],
+    [{"#genre":["Mystery"]}, "Mystery"],
+    [{"#genre":["Fiction.Science.Fiction","A.Adventure","A.Science.Fiction"]}, "Adventure, Science.Fiction"],
+    [{"#genre":["a.Fantasy","b.fantasy"]}, "fantasy"],
+    [{"#genre":["a.","b.","c.Thriller"]}, "Thriller"],
+    [{"#genre":["foo."]}, ""],
+    [{"#genre":[".Poetry"]}, "Poetry"],
+    [{"#genre":["Sci-Fi","Fiction.Sci-Fi","Books.Fantasy","Biography"]}, "Biography, Fantasy, Sci-Fi"],
+    [{"#genre":["tag.0","0"]}, "0"],
+    [{"#genre":["Books.Épopée"]}, "Épopée"],
+    [{"#genre":["A.Space Opera","B.Short Stories"]}, "Short Stories, Space Opera"],
+    [{"#genre":["a.a.b.c"]}, "a.b.c"],
+    [{"#genre":["foo. Bar","foo.Bar"]}, "Bar"]
+  ],
+  "pubdate-to-era": [
+    [{}, ""],
+    [{"pubdate":1600}, "\u200d16 cen."],
+    [{"pubdate":1899}, "\u200d19 cen."],
+    [{"pubdate":1900}, "1900s"],
+    [{"pubdate":1951}, "1950s"],
+    [{"pubdate":2026}, "2020s"]
+  ],
+  "detect-author-surname-in-publisher": [
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"Weir Books"}, "1"],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"Weirton Books"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"McWeir Books"}, ""],
+    [{"authors":["Andy A.B"],"author_sort":"A.B, Andy","publisher":"A.B Press"}, "1"],
+    [{"authors":["Andy A.B"],"author_sort":"A.B, Andy","publisher":"AxB Press"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"WEIR"}, "1"],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"_Weir"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"Weir2"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"éWeir"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"Weirø"}, ""],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"(Weir)"}, "1"],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":"Weir-Books"}, "1"],
+    [{"authors":["Andy Weir"],"author_sort":"Weir, Andy","publisher":""}, ""],
+    [{"authors":["Andy de la Cruz"],"author_sort":"de la Cruz, Andy","publisher":"de\u00a0la Cruz Publishing"}, "1"],
+    [{"authors":["Andy O’Brien"],"author_sort":"O’Brien, Andy","publisher":"O’Brien Books"}, "1"],
+    [{"authors":["Andy García"],"author_sort":"García, Andy","publisher":"GARCÍA Press"}, "1"],
+    [{"authors":["Andy A+B"],"author_sort":"A+B, Andy","publisher":"A+B Press"}, "1"],
+    [{"authors":["Andy A+B"],"author_sort":"A+B, Andy","publisher":"AAAB Press"}, ""],
+    [{"authors":["Andy A(B)"],"author_sort":"A(B), Andy","publisher":"A(B) Press"}, "1"],
+    [{"authors":["Andy A[B]"],"author_sort":"A[B], Andy","publisher":"A[B] Press"}, "1"],
+    [{"authors":["Andy A|B"],"author_sort":"A|B, Andy","publisher":"A Press"}, ""],
+    [{"authors":["Andy A|B"],"author_sort":"A|B, Andy","publisher":"A|B Press"}, "1"],
+    [{"authors":["Andy A\\B"],"author_sort":"A\\B, Andy","publisher":"A\\B Press"}, "1"],
+    [{"authors":["Andy A*B"],"author_sort":"A*B, Andy","publisher":"AB Press"}, ""],
+    [{"authors":["Andy A$B"],"author_sort":"A$B, Andy","publisher":"A$B Press"}, "1"],
+    [{"authors":["Andy A^B"],"author_sort":"A^B, Andy","publisher":"A^B Press"}, "1"],
+    [{"authors":["Andy A{2}"],"author_sort":"A{2}, Andy","publisher":"A{2} Books"}, "1"],
+    [{"authors":["Andy A?B"],"author_sort":"A?B, Andy","publisher":"A?B Books"}, "1"],
+    [{"authors":["Andy Weir","John Smith"],"author_sort":"Weir, Andy & Smith, John","publisher":"Smith Press"}, ""],
+    [{"authors":["Andy Weir","John Smith"],"author_sort":"Weir, Andy & Smith, John","publisher":"Weir Press"}, "1"],
+    [{"authors":["Andy Weir","John Smith"],"author_sort":"Andy Weir & Smith, John","publisher":"Weir Press"}, "1"],
+    [{"authors":["Jane Austen"],"author_sort":"Jane Austen","publisher":"Austen Books"}, "1"],
+    [{"authors":["Madonna"],"author_sort":"Madonna","publisher":"Madonna Music"}, "1"],
+    [{"authors":["Mary Jane Doe"],"author_sort":"Doe, Mary Jane","publisher":"Jane Press"}, ""],
+    [{"authors":["Jane Doe"],"author_sort":"Doe, Jane","publisher":"Doe & Company"}, "1"]
+  ],
+  "relational-and-logical-examples": [
+    [{"series":"foo","#genre":["Science","Fantasy"],"authors":["Isaac Asimov"]}, "1", "1", "1", "1", "1", "1", "1", "mumble", "yes", "yes", "no", "yes"],
+    [{"series":"1632","#genre":["Science Fiction"],"authors":["Jane Doe"]}, "", "", "1", "", "", "", "", "bar", "yes", "yes", "no", "yes"],
+    [{"series":"Fro","#genre":[],"authors":["Jane Doe","Isaac Asimov Jr."]}, "", "1", "", "", "1", "1", "", "bar", "no", "no", "no", "yes"],
+    [{"series":"","#genre":[],"authors":["Jane Doe","Isaac Asimov"]}, "", "", "", "", "1", "1", "1", "bar", "no", "no", "no", "yes"]
+  ],
+  "move-articles-series-and-title": [
+    [{"series":"The Expanse","title":"The Martian"}, "Expanse, The/Martian, The"],
+    [{"series":"","title":"A Study in Scarlet"}, "Study in Scarlet, A"],
+    [{"series":"An Empire","title":"A.I. Stories"}, "Empire, An/A.I. Stories"],
+    [{"series":"the Series","title":"AN Odyssey"}, "Series, the/Odyssey, AN"],
+    [{"series":"Series/Part","title":"Book\\Part:Two"}, "Series_Part/Book_Part_Two"],
+    [{"series":"","title":"A/B?*\"<>|"}, "A_B______"],
+    [{"series":"..","title":".."}, "_/_"],
+    [{"series":"A/B","title":"Chapter\tOne"}, "A_B/Chapter_One"],
+    [{"series":"","title":"Plain text"}, "Plain text"],
+    [{"series":"","title":"Book. "}, "Book_"],
+    [{"series":"The","title":"An"}, "The/An"],
+    [{"series":"0","title":"An Ember in the Ashes"}, "0/Ember in the Ashes, An"]
+  ]
+}

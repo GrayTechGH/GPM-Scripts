@@ -52,6 +52,9 @@ A concise, non-redundant rule set for writing clear, efficient, and correct Cali
 - Use equality/ordering operators when they express intent; use regex only for pattern matching needs.
 - For numeric intent, use the numeric comparison operators (the `#` forms).
 - For list-valued fields, prefer `inlist_field` for correctness and performance.
+- **Explicit flags.** When a function accepts `0` and `1` as flags, write literal flags as `'0'` and `'1'` for readability. Avoid substituting `''` for `'0'` even when both work. Follow the documented meaning of each flag. In an ordinary GPM condition, `'0'` is true.
+
+  The [nested conditional](GPM%20Reference%20Samples.md#nested-if-slug-if-nested-mybool) uses `check_yes_no('#mybool', '0', '0', '1')` to match only Yes. The flags select **blank, No, Yes**, in that order. The same style applies to flag arguments in `rating_to_stars()`, `book_count()` and `encode_for_url()`.
 
 ## 6) Regex Hygiene
 

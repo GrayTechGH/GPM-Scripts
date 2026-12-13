@@ -65,7 +65,7 @@ program:
 ```python
 program:
   if field('series') then
-    if check_yes_no('#mybool', '', '', '1') then
+    if check_yes_no('#mybool', '0', '0', '1') then
       'yes'
     else
       'no'
